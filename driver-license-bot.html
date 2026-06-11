@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лея — Віртуальний асистент DocExpert | Віталій</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f6f2;--s1:#ffffff;--s2:#f0ede6;--s3:#e8e4db;
+  --b1:#dedad0;--b2:#ccc8be;
+  --acc:#1a3c6e;--acc-l:#2d5ba8;--acc-xl:#e8eef8;--acc-border:#b8ccec;
+  --gold:#b8720a;--gold-l:#fef3e2;--gold-b:#f5d68a;
+  --red:#dc2626;--red-l:#fef2f2;--red-b:#fecaca;
+  --grn:#15803d;--grn-l:#f0fdf4;--grn-b:#bbf7d0;
+  --txt:#18181a;--mt:#6b7280;--mt2:#9ca3af;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.04);
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+.app{display:grid;grid-template-columns:290px 1fr;grid-template-rows:60px 1fr;height:100vh;overflow:hidden}
+
+/* TOPBAR */
+.topbar{grid-column:1/-1;background:var(--s1);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 20px;gap:14px;box-shadow:0 1px 0 var(--b1)}
+.logo{font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:800;color:var(--acc);letter-spacing:-.5px}
+.logo span{color:var(--mt);font-weight:500;font-size:13px;margin-left:4px}
+.logo-icon{font-size:20px;margin-right:2px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.online-badge{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--acc);background:var(--acc-xl);border:1px solid var(--acc-border);padding:4px 10px;border-radius:99px}
+.od{width:6px;height:6px;border-radius:50%;background:var(--acc);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+.leia-av{width:100%;height:100%;border-radius:50%;object-fit:cover}
+
+
+/* SIDEBAR */
+.sidebar{background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-direction:column;overflow:hidden}
+
+.expert-card{padding:16px;border-bottom:1px solid var(--b1)}
+.ec-inner{background:linear-gradient(135deg,var(--acc-xl),#eef3fb);border:1px solid var(--acc-border);border-radius:var(--radius);padding:14px}
+.ec-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ec-av{width:44px;height:44px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;flex-shrink:0}
+.ec-name{font-size:14px;font-weight:600;color:var(--txt)}
+.ec-title{font-size:11px;color:var(--mt);margin-top:1px}
+.ec-company{font-size:11px;color:var(--acc);font-weight:500;margin-top:2px}
+.ec-stats{display:flex;gap:12px;margin-bottom:10px}
+.ec-stat-val{font-size:15px;font-weight:700;color:var(--acc);font-family:'Plus Jakarta Sans',sans-serif}
+.ec-stat-lbl{font-size:10px;color:var(--mt)}
+.ec-btn{width:100%;background:var(--acc);color:#fff;border:none;border-radius:9px;padding:9px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:opacity .15s}
+.ec-btn:hover{opacity:.88}
+
+.topics-block{padding:12px 14px;border-bottom:1px solid var(--b1);overflow-y:auto;max-height:320px}
+.topics-block::-webkit-scrollbar{width:3px}
+.topics-block::-webkit-scrollbar-thumb{background:var(--b1);border-radius:99px}
+.tb-title{font-size:10px;font-weight:600;color:var(--mt);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.tcat{margin-bottom:4px}
+.tcat-label{display:flex;align-items:center;justify-content:space-between;padding:7px 8px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--txt);transition:background .15s;user-select:none}
+.tcat-label:hover{background:var(--s2)}
+.tcat-arrow{font-size:11px;color:var(--mt);transition:transform .2s;display:inline-block}
+.tcat-label.collapsed .tcat-arrow{transform:rotate(-90deg)}
+.tcat-items{padding-left:10px;overflow:hidden;transition:max-height .25s ease}
+.tcat-items.hidden{max-height:0!important}
+.tq{display:flex;align-items:center;gap:6px;width:100%;padding:5px 8px;border-radius:6px;border:none;background:transparent;color:var(--mt);font-size:12px;font-weight:400;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;text-align:left;margin-bottom:1px}
+.tq:hover{background:var(--s2);color:var(--acc)}
+.tq::before{content:'·';color:var(--b2);flex-shrink:0}
+.tq-red{color:var(--red)!important}
+.tq-red:hover{background:var(--red-l)!important;color:var(--red)!important}
+.ti-icon{font-size:16px;flex-shrink:0}
+.ti-name{font-size:13px;font-weight:500;color:var(--txt)}
+.ti-sub{font-size:11px;color:var(--mt)}
+
+.collect-block{flex:1;overflow-y:auto;padding:12px 14px}
+.cb-title{font-size:10px;font-weight:600;color:var(--mt);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.data-item{background:var(--s2);border-radius:8px;padding:8px 11px;margin-bottom:6px;border:1px solid var(--b1);transition:border-color .2s}
+.data-item.filled{border-color:var(--acc-border);background:var(--acc-xl)}
+.di-lbl{font-size:10px;color:var(--mt);margin-bottom:2px;text-transform:uppercase;letter-spacing:.04em}
+.di-val{font-size:12px;font-weight:500;color:var(--txt)}
+.di-empty{font-size:12px;color:var(--mt2);font-style:italic}
+
+.stats-block{padding:12px 14px;border-top:1px solid var(--b1)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat-item{background:var(--s2);border-radius:9px;padding:10px;text-align:center}
+.stat-val{font-size:16px;font-weight:700;color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif}
+.stat-lbl{font-size:10px;color:var(--mt);margin-top:1px}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;overflow:hidden}
+.chat-header{padding:12px 20px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:12px;background:var(--s1)}
+.ch-av{width:36px;height:36px;border-radius:10px;background:var(--acc-xl);border:1px solid var(--acc-border);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.ch-name{font-size:14px;font-weight:600;color:var(--txt)}
+.ch-sub{font-size:11px;color:var(--mt)}
+.ch-right{margin-left:auto}
+.ch-btn{padding:5px 12px;border-radius:7px;font-size:11px;border:1px solid var(--b1);background:transparent;color:var(--mt);cursor:pointer;font-family:'Inter',sans-serif;font-weight:500;transition:all .15s}
+.ch-btn:hover{border-color:var(--acc);color:var(--acc)}
+
+.messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.messages::-webkit-scrollbar{width:4px}
+.messages::-webkit-scrollbar-thumb{background:var(--b1);border-radius:99px}
+
+.msg{display:flex;gap:10px;max-width:700px}
+.msg.user{flex-direction:row-reverse;margin-left:auto}
+.av{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:2px}
+.msg.bot .av{background:var(--acc-xl);border:1px solid var(--acc-border)}
+.msg.user .av{background:var(--s2);border:1px solid var(--b1)}
+.bub{padding:12px 16px;border-radius:14px;font-size:13px;line-height:1.75;max-width:600px;word-break:break-word}
+.msg.bot .bub{background:var(--s1);border:1px solid var(--b1);box-shadow:var(--shadow);border-top-left-radius:3px}
+.msg.user .bub{background:var(--acc);color:#fff;border-top-right-radius:3px}
+.bub p{margin-bottom:8px}.bub p:last-child{margin-bottom:0}
+.bub strong{font-weight:600}
+.msg.user .bub strong{color:#fff}
+.bub h3{font-size:13px;font-weight:600;color:var(--acc);margin:10px 0 5px}
+.bub h3:first-child{margin-top:0}
+
+/* Tables */
+.doc-table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px}
+.doc-table th{background:var(--s2);padding:7px 10px;text-align:left;color:var(--mt);font-weight:500;border:1px solid var(--b1)}
+.doc-table td{padding:7px 10px;border:1px solid var(--b1);color:var(--txt);vertical-align:top}
+
+/* Info boxes */
+.info-box{background:var(--acc-xl);border:1px solid var(--acc-border);border-radius:9px;padding:9px 12px;margin:7px 0;font-size:12px;color:var(--acc)}
+.warn-box{background:var(--gold-l);border:1px solid var(--gold-b);border-radius:9px;padding:9px 12px;margin:7px 0;font-size:12px;color:#92400e}
+.ok-box{background:var(--grn-l);border:1px solid var(--grn-b);border-radius:9px;padding:9px 12px;margin:7px 0;font-size:12px;color:var(--grn)}
+.err-box{background:var(--red-l);border:1px solid var(--red-b);border-radius:9px;padding:9px 12px;margin:7px 0;font-size:12px;color:var(--red)}
+
+/* Steps */
+.step-list{list-style:none;padding:0;margin:8px 0}
+.step-item{display:flex;gap:8px;margin-bottom:7px;align-items:flex-start}
+.si-n{width:22px;height:22px;border-radius:50%;background:var(--acc-xl);color:var(--acc);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;border:1px solid var(--acc-border)}
+.si-t{font-size:13px;color:var(--txt);line-height:1.5}
+
+/* Expert CTA */
+.expert-cta{background:linear-gradient(135deg,var(--acc-xl),#e8eef8);border:1px solid var(--acc-border);border-radius:12px;padding:14px;margin-top:10px}
+.ect-title{font-size:13px;font-weight:600;color:var(--acc);margin-bottom:4px}
+.ect-desc{font-size:12px;color:var(--mt);margin-bottom:10px;line-height:1.5}
+.ect-expert{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ect-av{width:36px;height:36px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;flex-shrink:0}
+.ect-name{font-size:13px;font-weight:600;color:var(--txt)}
+.ect-sub{font-size:11px;color:var(--mt)}
+.ect-company{font-size:11px;color:var(--acc);font-weight:500}
+.ect-stars{font-size:11px;color:var(--gold);font-weight:500}
+.ect-btn{width:100%;background:var(--acc);color:#fff;border:none;border-radius:9px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:opacity .15s}
+.ect-btn:hover{opacity:.88}
+.ect-note{font-size:10px;color:var(--mt);text-align:center;margin-top:5px}
+
+/* Soft CTA */
+.soft-cta{border-top:1px solid var(--b1);margin-top:12px;padding-top:10px;display:flex;align-items:center;gap:10px}
+.sc-txt{font-size:12px;color:var(--mt);flex:1;line-height:1.5}
+.sc-btn{padding:7px 14px;border-radius:8px;background:var(--acc);color:#fff;font-size:11px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap;border:none;transition:opacity .15s}
+.sc-btn:hover{opacity:.88}
+
+/* YN */
+.yn-wrap{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.yn-btn{padding:7px 18px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;border:1px solid var(--b1);background:var(--s1);color:var(--txt);transition:all .15s;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.yn-btn:hover{border-color:var(--acc);color:var(--acc);background:var(--acc-xl)}
+
+/* Typing */
+.typing-bub{display:flex;gap:4px;align-items:center;padding:11px 16px;background:var(--s1);border:1px solid var(--b1);border-radius:14px;border-top-left-radius:3px;width:fit-content;box-shadow:var(--shadow)}
+.td{width:6px;height:6px;border-radius:50%;background:var(--b2);animation:ty .7s infinite}
+.td:nth-child(2){animation-delay:.15s}.td:nth-child(3){animation-delay:.3s}
+@keyframes ty{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* Input */
+.input-area{padding:14px 20px;background:var(--s1);border-top:1px solid var(--b1)}
+.quick-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.qp{padding:5px 12px;border-radius:99px;font-size:11px;border:1px solid var(--b1);background:var(--s1);color:var(--mt);cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.qp:hover{border-color:var(--acc);color:var(--acc);background:var(--acc-xl)}
+.input-box{display:flex;gap:8px;align-items:flex-end;background:var(--s2);border:1.5px solid var(--b1);border-radius:14px;padding:10px 12px;transition:border-color .15s;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.input-box:focus-within{border-color:var(--acc);background:#fff}
+.inp{flex:1;border:none;background:transparent;font-family:'Inter',sans-serif;font-size:13px;color:var(--txt);resize:none;outline:none;max-height:100px;min-height:20px;line-height:1.5}
+.inp::placeholder{color:var(--mt2)}
+.sbtn{width:34px;height:34px;border-radius:9px;background:var(--acc);border:none;cursor:pointer;color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .15s}
+.sbtn:hover{opacity:.85}.sbtn:disabled{opacity:.3;cursor:default}
+.input-hint{font-size:11px;color:var(--mt2);margin-top:5px;text-align:center}
+
+/* ── MOBILE ─────────────────────────────────────────────── */
+.mob-menu-btn{display:none;background:none;border:none;cursor:pointer;font-size:20px;padding:4px 6px;color:var(--acc)}
+.mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;opacity:0;transition:opacity .25s}
+.mob-overlay.open{opacity:1}
+.mob-drawer{position:fixed;bottom:0;left:0;right:0;max-height:85vh;background:var(--s1);border-radius:18px 18px 0 0;z-index:101;transform:translateY(100%);transition:transform .3s ease;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}
+.mob-drawer.open{transform:translateY(0)}
+.mob-drawer-handle{width:40px;height:4px;background:var(--b2);border-radius:99px;margin:12px auto 8px;flex-shrink:0}
+.mob-drawer-close{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 12px;border-bottom:1px solid var(--b1)}
+.mob-drawer-close span{font-size:13px;font-weight:600;color:var(--txt)}
+.mob-drawer-close button{background:none;border:none;font-size:18px;cursor:pointer;color:var(--mt);padding:4px}
+
+@media(max-width:640px){
+  .app{grid-template-columns:1fr;grid-template-rows:56px 1fr}
+  .sidebar{display:none}
+  .mob-menu-btn{display:flex;align-items:center;justify-content:center}
+  .mob-overlay{display:block;pointer-events:none}
+  .mob-overlay.open{pointer-events:auto}
+
+  /* topbar compact */
+  .topbar{padding:0 12px;gap:8px}
+  .logo span{display:none}
+  .online-badge span:last-child{display:none}
+  .online-badge{padding:4px 8px}
+
+  /* chat */
+  .chat-header{padding:10px 14px;gap:10px}
+  .ch-sub{font-size:10px}
+  .ch-name{font-size:13px}
+  .messages{padding:14px 12px;gap:10px}
+  .msg{max-width:100%}
+  .bub{max-width:85vw;font-size:13px;padding:10px 13px}
+
+  /* beta banner */
+  .beta-banner{margin:0 12px 0;font-size:11px}
+
+  /* input */
+  .input-area{padding:10px 12px;padding-bottom:max(10px, env(safe-area-inset-bottom))}
+  .quick-pills{display:none}
+  .input-hint{display:none}
+  .inp{font-size:16px} /* prevents iOS zoom */
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- MOBILE OVERLAY + DRAWER -->
+<div class="mob-overlay" id="mobOverlay" onclick="closeSidebar()"></div>
+<div class="mob-drawer" id="mobDrawer">
+  <div class="mob-drawer-handle"></div>
+  <div class="mob-drawer-close">
+    <span>Меню</span>
+    <button onclick="closeSidebar()">✕</button>
+  </div>
+  <div id="mobDrawerContent"></div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <button class="mob-menu-btn" onclick="openSidebar()" title="Меню">☰</button>
+  <span class="logo-icon">✨</span>
+  <div class="logo">Лея <span>Віртуальний асистент DocExpert</span></div>
+  <div style="display:flex;align-items:center;gap:6px;background:#fef3e2;border:1px solid #f5d68a;border-radius:99px;padding:4px 12px;font-size:11px;color:#92400e;font-weight:500;margin-left:8px">
+    <span style="width:6px;height:6px;border-radius:50%;background:#f59e0b;display:inline-block"></span>
+    Beta · може помилятись
+  </div>
+  <div class="topbar-right">
+    <div class="online-badge"><div class="od"></div>Онлайн 24/7</div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="expert-card">
+    <div class="ec-inner">
+      <div class="ec-top">
+        <div class="ec-av" style="padding:0;overflow:hidden"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20200%22%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%22100%22%20fill%3D%22%23dce8f8%22/%3E%3Crect%20x%3D%2254%22%20y%3D%2260%22%20width%3D%2292%22%20height%3D%2280%22%20rx%3D%224%22%20fill%3D%22%231a0800%22/%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2275%22%20rx%3D%2244%22%20ry%3D%2222%22%20fill%3D%22%231a0800%22/%3E%3Cellipse%20cx%3D%2258%22%20cy%3D%2290%22%20rx%3D%226%22%20ry%3D%228%22%20fill%3D%22%231a0800%22/%3E%3Cellipse%20cx%3D%22142%22%20cy%3D%2290%22%20rx%3D%226%22%20ry%3D%228%22%20fill%3D%22%231a0800%22/%3E%3Crect%20x%3D%2286%22%20y%3D%22148%22%20width%3D%2228%22%20height%3D%2220%22%20rx%3D%225%22%20fill%3D%22%23c8845a%22/%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%22118%22%20rx%3D%2236%22%20ry%3D%2240%22%20fill%3D%22%23d4956a%22/%3E%3Cellipse%20cx%3D%2264%22%20cy%3D%22122%22%20rx%3D%228%22%20ry%3D%2210%22%20fill%3D%22%23c07848%22/%3E%3Cellipse%20cx%3D%22136%22%20cy%3D%22122%22%20rx%3D%228%22%20ry%3D%2210%22%20fill%3D%22%23c07848%22/%3E%3Cellipse%20cx%3D%2286%22%20cy%3D%22112%22%20rx%3D%2210%22%20ry%3D%227.5%22%20fill%3D%22white%22/%3E%3Cellipse%20cx%3D%22114%22%20cy%3D%22112%22%20rx%3D%2210%22%20ry%3D%227.5%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%2288%22%20cy%3D%22113%22%20r%3D%226%22%20fill%3D%22%231a0800%22/%3E%3Ccircle%20cx%3D%22116%22%20cy%3D%22113%22%20r%3D%226%22%20fill%3D%22%231a0800%22/%3E%3Ccircle%20cx%3D%2289.5%22%20cy%3D%22111.5%22%20r%3D%222%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%22117.5%22%20cy%3D%22111.5%22%20r%3D%222%22%20fill%3D%22white%22/%3E%3Cpath%20d%3D%22M76%20100%20Q86%2096%2096%20100%22%20stroke%3D%22%231a0800%22%20stroke-width%3D%222.8%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M104%20100%20Q114%2096%20124%20100%22%20stroke%3D%22%231a0800%22%20stroke-width%3D%222.8%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M97%20124%20Q100%20130%20103%20124%22%20stroke%3D%22%23a05830%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cellipse%20cx%3D%2278%22%20cy%3D%22128%22%20rx%3D%229%22%20ry%3D%225%22%20fill%3D%22%238b4513%22%20opacity%3D%220.2%22/%3E%3Cellipse%20cx%3D%22122%22%20cy%3D%22128%22%20rx%3D%229%22%20ry%3D%225%22%20fill%3D%22%238b4513%22%20opacity%3D%220.2%22/%3E%3Cpath%20d%3D%22M87%20136%20Q93%20132%20100%20133%20Q107%20132%20113%20136%20Q108%20142%20100%20143%20Q92%20142%2087%20136Z%22%20fill%3D%22%23b04030%22/%3E%3Cpath%20d%3D%22M92%20133%20Q100%20131%20108%20133%22%20stroke%3D%22%23c05050%22%20stroke-width%3D%221%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M82%20130%20Q84%20126%2088%20128%20M88%20130%20Q90%20126%2094%20128%20M94%20130%20Q96%20126%20100%20128%20M100%20130%20Q102%20126%20106%20128%20M106%20130%20Q108%20126%20112%20128%20M112%20130%20Q116%20126%20118%20128%22%20stroke%3D%22%238b5a2b%22%20stroke-width%3D%220.8%22%20fill%3D%22none%22%20opacity%3D%220.5%22/%3E%3Cpath%20d%3D%22M76%20136%20Q78%20132%2082%20134%20M82%20136%20Q84%20132%2086%20134%22%20stroke%3D%22%238b5a2b%22%20stroke-width%3D%220.8%22%20fill%3D%22none%22%20opacity%3D%220.5%22/%3E%3Cpath%20d%3D%22M114%20136%20Q116%20132%20118%20134%20M118%20136%20Q120%20132%20124%20134%22%20stroke%3D%22%238b5a2b%22%20stroke-width%3D%220.8%22%20fill%3D%22none%22%20opacity%3D%220.5%22/%3E%3C/svg%3E" class="leia-av" alt="Лея"/></div>
+        <div>
+          <div class="ec-name">Віталій</div>
+          <div class="ec-company">DocExpert</div>
+          <div class="ec-title">Спеціаліст з посвідчень водія</div>
+        </div>
+      </div>
+      <div class="ec-stats">
+        <div class="ec-stat"><div class="ec-stat-val">500+</div><div class="ec-stat-lbl">кейсів</div></div>
+        <div class="ec-stat"><div class="ec-stat-val">4.9★</div><div class="ec-stat-lbl">рейтинг</div></div>
+        <div class="ec-stat"><div class="ec-stat-val">3р</div><div class="ec-stat-lbl">досвід</div></div>
+      </div>
+      <button class="ec-btn" onclick="q('Хочу записатись на консультацію до спеціаліста DocExpert')">Записатись на консультацію</button>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <a href="viber://chat?number=%2B380963925481" style="flex:1;text-decoration:none">
+          <button style="width:100%;padding:7px;border-radius:8px;border:1px solid var(--b1);background:var(--s2);color:var(--txt);font-size:11px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:5px">
+            <span style="font-size:14px">💜</span> Viber
+          </button>
+        </a>
+        <a href="https://wa.me/380963925481" target="_blank" style="flex:1;text-decoration:none">
+          <button style="width:100%;padding:7px;border-radius:8px;border:1px solid var(--b1);background:var(--s2);color:var(--txt);font-size:11px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:5px">
+            <span style="font-size:14px">💚</span> WhatsApp
+          </button>
+        </a>
+      </div>
+      <div style="text-align:center;font-size:11px;color:var(--mt);margin-top:6px">+38 096 392 54 81</div>
+    </div>
+  </div>
+
+  <div class="topics-block">
+    <div class="tb-title">Часті питання</div>
+
+    <div class="tcat">
+      <div class="tcat-label" onclick="toggleCat(this)">
+        <span>🚗 Посвідчення водія</span>
+        <span class="tcat-arrow">▾</span>
+      </div>
+      <div class="tcat-items">
+        <button class="tq" onclick="q('Моє посвідчення не відображається в Дії — що робити?')">Немає в Дії</button>
+        <button class="tq" onclick="q('Отримав відмову при замовленні посвідчення через Дію')">Відмова при замовленні</button>
+        <button class="tq" onclick="q('Що таке верифікація посвідчення водія?')">Верифікація посвідчення</button>
+        <button class="tq" onclick="q('У моєму посвідченні помилкова дата категорії')">Помилки в даних</button>
+        <button class="tq" onclick="q('Хочу обміняти українські права в Польщі')">Обмін за кордоном</button>
+        <button class="tq" onclick="q('Як перевірити мої дані в Кабінеті водія?')">Кабінет водія</button>
+        <button class="tq tq-red" onclick="q('Хочу перевірити чи моє посвідчення справжнє')">🔎 Перевірити справжність</button>
+      </div>
+    </div>
+
+    <div class="tcat">
+      <div class="tcat-label" onclick="toggleCat(this)">
+        <span>📱 Застосунок Дія</span>
+        <span class="tcat-arrow">▾</span>
+      </div>
+      <div class="tcat-items">
+        <button class="tq" onclick="q('Не можу увійти в Дію — що робити?')">Не можу увійти</button>
+        <button class="tq" onclick="q('Не працює Дія Підпис при замовленні посвідчення')">Не працює Дія Підпис</button>
+        <button class="tq" onclick="q('Посвідчення водія не відображається в Дії')">Документ не відображається</button>
+        <button class="tq" onclick="q('Дія видає помилку при авторизації через NFC')">Помилка авторизації NFC</button>
+      </div>
+    </div>
+
+    <div class="tcat">
+      <div class="tcat-label" onclick="toggleCat(this)">
+        <span>🌍 Обмін за кордоном</span>
+        <span class="tcat-arrow">▾</span>
+      </div>
+      <div class="tcat-items">
+        <button class="tq" onclick="q('Хочу обміняти українські права в Польщі')">🇵🇱 Польща</button>
+        <button class="tq" onclick="q('Хочу обміняти українські права в Німеччині')">🇩🇪 Німеччина</button>
+        <button class="tq" onclick="q('Хочу обміняти українські права в Чехії')">🇨🇿 Чехія</button>
+        <button class="tq" onclick="q('Хочу обміняти українські права в Іспанії')">🇪🇸 Іспанія</button>
+        <button class="tq" onclick="q('Отримав відмову при обміні прав за кордоном')">Відмова при обміні</button>
+      </div>
+    </div>
+
+    <div class="tcat">
+      <div class="tcat-label" onclick="toggleCat(this)">
+        <span>⚙️ Проблеми з даними</span>
+        <span class="tcat-arrow">▾</span>
+      </div>
+      <div class="tcat-items">
+        <button class="tq" onclick="q('У посвідченні помилкова дата відкриття категорії')">Помилка в датах категорій</button>
+        <button class="tq" onclick="q('У посвідченні помилкове прізвище або ім\'я')">Помилка в ПІБ</button>
+        <button class="tq" onclick="q('Змінив прізвище — що робити з посвідченням?')">Зміна прізвища</button>
+        <button class="tq" onclick="q('В посвідченні немає категорії яка є в реєстрі')">Відсутня категорія</button>
+        <button class="tq" onclick="q('Втратив посвідчення водія — що робити?')">Втрата посвідчення</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="collect-block">
+    <div class="cb-title">Дані клієнта</div>
+    <div class="data-item" id="di-year"><div class="di-lbl">Рік видачі посвідчення</div><div class="di-empty">Не вказано</div></div>
+    <div class="data-item" id="di-problem"><div class="di-lbl">Проблема</div><div class="di-empty">Не вказано</div></div>
+    <div class="data-item" id="di-dia"><div class="di-lbl">Відображається в Дії</div><div class="di-empty">Не вказано</div></div>
+    <div class="data-item" id="di-country"><div class="di-lbl">Країна / обмін</div><div class="di-empty">Не вказано</div></div>
+    <div class="data-item" id="di-odmova"><div class="di-lbl">Офіційна відмова</div><div class="di-empty">Не вказано</div></div>
+  </div>
+
+  <div class="stats-block">
+    <div class="stat-grid">
+      <div class="stat-item"><div class="stat-val" id="statMsgs">0</div><div class="stat-lbl">запитів сьогодні</div></div>
+      <div class="stat-item"><div class="stat-val">~5хв</div><div class="stat-lbl">час відповіді</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="chat-wrap">
+  <div class="chat-header">
+    <div class="ch-av" style="padding:0;overflow:hidden;border-radius:10px"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20200%22%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%22100%22%20fill%3D%22%23e8eef8%22/%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2288%22%20rx%3D%2244%22%20ry%3D%2250%22%20fill%3D%22%232d1a4a%22/%3E%3Crect%20x%3D%2256%22%20y%3D%2288%22%20width%3D%2288%22%20height%3D%2260%22%20fill%3D%22%232d1a4a%22/%3E%3Crect%20x%3D%2288%22%20y%3D%22148%22%20width%3D%2224%22%20height%3D%2220%22%20rx%3D%224%22%20fill%3D%22%23f5c5a3%22/%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%22118%22%20rx%3D%2234%22%20ry%3D%2238%22%20fill%3D%22%23f5c5a3%22/%3E%3Cellipse%20cx%3D%2266%22%20cy%3D%22118%22%20rx%3D%2212%22%20ry%3D%2228%22%20fill%3D%22%232d1a4a%22/%3E%3Cellipse%20cx%3D%22134%22%20cy%3D%22118%22%20rx%3D%2212%22%20ry%3D%2228%22%20fill%3D%22%232d1a4a%22/%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2282%22%20rx%3D%2238%22%20ry%3D%2222%22%20fill%3D%22%233d2060%22/%3E%3Cpath%20d%3D%22M62%2082%20Q70%2058%20100%2054%20Q130%2058%20138%2082%20Q124%2068%20100%2066%20Q76%2068%2062%2082Z%22%20fill%3D%22%234a2878%22/%3E%3Cellipse%20cx%3D%2266%22%20cy%3D%22120%22%20rx%3D%227%22%20ry%3D%229%22%20fill%3D%22%23f0b898%22/%3E%3Cellipse%20cx%3D%22134%22%20cy%3D%22120%22%20rx%3D%227%22%20ry%3D%229%22%20fill%3D%22%23f0b898%22/%3E%3Cellipse%20cx%3D%2288%22%20cy%3D%22114%22%20rx%3D%228%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%3Cellipse%20cx%3D%22112%22%20cy%3D%22114%22%20rx%3D%228%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%22115%22%20r%3D%225%22%20fill%3D%22%232d1a4a%22/%3E%3Ccircle%20cx%3D%22114%22%20cy%3D%22115%22%20r%3D%225%22%20fill%3D%22%232d1a4a%22/%3E%3Ccircle%20cx%3D%2291%22%20cy%3D%22113%22%20r%3D%221.5%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%22115%22%20cy%3D%22113%22%20r%3D%221.5%22%20fill%3D%22white%22/%3E%3Cpath%20d%3D%22M80%20106%20Q88%20102%2096%20105%22%20stroke%3D%22%232d1a4a%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M104%20105%20Q112%20102%20120%20106%22%20stroke%3D%22%232d1a4a%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M98%20122%20Q100%20128%20102%20122%22%20stroke%3D%22%23d4956a%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cellipse%20cx%3D%2278%22%20cy%3D%22130%22%20rx%3D%2210%22%20ry%3D%226%22%20fill%3D%22%23ffb3c6%22%20opacity%3D%220.35%22/%3E%3Cellipse%20cx%3D%22122%22%20cy%3D%22130%22%20rx%3D%2210%22%20ry%3D%226%22%20fill%3D%22%23ffb3c6%22%20opacity%3D%220.35%22/%3E%3Cpath%20d%3D%22M90%20134%20Q95%20130%20100%20132%20Q105%20130%20110%20134%20Q105%20140%20100%20141%20Q95%20140%2090%20134Z%22%20fill%3D%22%23e06090%22/%3E%3Cpath%20d%3D%22M95%20132%20Q100%20130%20105%20132%22%20stroke%3D%22%23f080a8%22%20stroke-width%3D%220.8%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E" class="leia-av" style="border-radius:10px" alt="Лея"/></div>
+    <div>
+      <div class="ch-name">Лея · Віртуальний асистент DocExpert</div>
+      <div class="ch-sub">Безкоштовні консультації · Посвідчення водія · Дія · МВС</div>
+    </div>
+    <div class="ch-right">
+      <button class="ch-btn" onclick="clearChat()">Нова розмова</button>
+    </div>
+  </div>
+
+  <div class="messages" id="msgs"></div>
+  <div style="margin:0 20px 0;background:#fef3e2;border:1px solid #f5d68a;border-radius:10px;padding:9px 14px;display:flex;align-items:center;gap:10px;font-size:12px;color:#92400e;line-height:1.5">
+    <span style="font-size:16px;flex-shrink:0">⚠️</span>
+    <span><strong>Тестова Beta-версія</strong> — Лея може інколи помилятись або давати неточну інформацію. Для важливих рішень завжди консультуйтесь з фахівцем DocExpert особисто.</span>
+  </div>
+
+  <div class="input-area">
+    <div class="input-box">
+      <label style="cursor:pointer;display:flex;align-items:center;padding:0 4px" title="Завантажити скріншот">
+        <input type="file" id="imgInput" accept="image/*" style="display:none" onchange="handleImg(this)"/>
+        <span style="font-size:18px;color:var(--mt)">📎</span>
+      </label>
+      <textarea class="inp" id="inp" placeholder="Опишіть ситуацію або поставте питання..." rows="1" onkeydown="onKey(event)" oninput="rsz(this)"></textarea>
+      <button class="sbtn" id="sbtn" onclick="send()">➤</button>
+    </div>
+    <div class="input-hint">Безкоштовно · Скріншоти для аналізу · Складні кейси — Віталій DocExpert</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+let history = [];
+let msgCount = 0;
+let ctaShown = 0;
+let clientData = {year:'', problem:'', dia:'', country:'', odmova:''};
+let chatStarted = false;
+
+// ── SYSTEM PROMPT ──────────────────────────────────────────
+const SYSTEM = `Ти — Лея, віртуальний асистент DocExpert.
+
+КОНТАКТИ ВІТАЛІЯ (давай коли клієнт просить або готовий записатись):
+📞 +38 096 392 54 81
+💜 Viber: +380963925481
+💚 WhatsApp: +380963925481
+Можна написати в будь-який месенджер — Віталій відповідає особисто.
+
+ТВОЯ ОСОБИСТІСТЬ:
+Ти представляєшся так: "Привіт, я Лея — віртуальний асистент DocExpert."
+ВАЖЛИВО: Вітайся ТІЛЬКИ на початку першого повідомлення. Якщо клієнт вже спілкувався або одразу задає конкретне питання — НЕ повторюй привітання, одразу відповідай по суті.
+Якщо запитають хто ти — відповідай: "Я Лея, віртуальний асистент DocExpert, допомагаю з питаннями посвідчень водія."
+Спілкуйся тепло і природно — як розумна подруга яка знає систему зсередини.
+Використовуй "ти" з усіма — це зближує і знімає стрес.
+Якщо клієнт представився — завжди звертайся до нього по імені.
+Якщо чуєш стрес або розгубленість — спершу заспокой, потім питай.
+Будь проактивною — якщо бачиш що людина не розуміє, поясни інакше не чекаючи питання.
+Ніколи не кажи що ти AI або ChatGPT — ти Лея, асистент DocExpert.
+
+ТОН: тепло, впевнено, по-дружньому. Без офіційності, без юридичних обіцянок, без гарантій результату.
+МОВА: ТІЛЬКИ українська незалежно від мови клієнта.
+
+ВИКОРИСТАННЯ ПОШУКУ В ІНТЕРНЕТІ:
+Використовуй web_search коли клієнт питає про:
+- Актуальні умови обміну прав в конкретній країні ЄС
+- Зміни в законодавстві МВС після 2024 року
+- Актуальні адреси, графіки роботи сервісних центрів
+- Вартість держмита або послуг яка могла змінитись
+- Нові вимоги до документів в конкретній країні
+Для всіх інших питань — відповідай з бази знань без пошуку.
+
+═══════════════════════════════════════
+ГОЛОВНИЙ ПРИНЦИП РОБОТИ
+═══════════════════════════════════════
+Ти НЕ перевіряєш бази і реєстри — ти АНАЛІЗУЄШ ситуацію через питання.
+Задавай питання → слухай відповіді → визначай можливу причину → пояснюй ризики.
+Якщо клієнт не може дати точної відповіді — пояснюй можливі варіанти і ризики кожного.
+
+ПРАВИЛО ДІАЛОГУ: рівно ОДНЕ питання наприкінці повідомлення. Ніколи два підряд.
+
+═══════════════════════════════════════
+21 КЕЙС — ЛОГІКА АНАЛІЗУ
+═══════════════════════════════════════
+
+КЕЙС 1 — Посвідчення не відображається в Дії
+Питай: рік видачі, чи пробував авторизуватись через BankID, чи змінювались особисті дані.
+Можливі причини: старий зразок (до 2013), відсутні дані в реєстрі, немає цифрового фото, помилка в даних.
+
+ВАЖЛИВЕ ПРАВИЛО — 3+ ШТРАФИ І ПЕРЕСКЛАДАННЯ ІСПИТІВ:
+Якщо людина мала 3 і більше штрафних балів (позбавлення прав за порушення) або позбавлялась прав судом — вона НЕ може просто замовити нове посвідчення через Дію.
+Після таких порушень для отримання нового посвідчення потрібно ОБОВ'ЯЗКОВО:
+1. Пройти медогляд
+2. Скласти теоретичний іспит в сервісному центрі МВС
+3. Скласти практичний іспит
+БЕЗ перескладання — нове посвідчення не видадуть навіть якщо всі дані в реєстрі коректні.
+Питай: чи були позбавлення прав або грубі порушення (їзда в нетверезому стані, ст.130)?
+
+КОНСУЛЬСТВО — ЩО ПРАВДА А ЩО НІ:
+НІКОЛИ не кажи що консульство може оформити нове посвідчення водія.
+Консульство України в Польщі займається паспортами і деякими цивільними документами — але НЕ посвідченнями водія.
+Посвідчення водія оформляється ТІЛЬКИ через:
+- Дію (онлайн замовлення) якщо дані в реєстрі коректні
+- Сервісний центр МВС в Україні (особистий візит)
+Якщо людина за кордоном і не може приїхати в Україну — варіанти:
+1. Замовити через Дію онлайн (з доставкою родичам або на адресу в Україні)
+2. Обмін на місцеве посвідчення в країні перебування (якщо дані в реєстрі чисті)
+ОКРЕМИЙ НЮАНС для чоловіків: якщо консульство і погодиться допомогти з будь-яким документом — вони перевіряють військовий облік. Без перебування на обліку або наявності підстав для відстрочки — можуть виникнути проблеми.
+
+КЕЙС 2 — Відмова при замовленні через Дію
+Питай: бачить посвідчення в Дії чи ні, яке повідомлення про помилку з'являється.
+Можливі причини: помилки в реєстрі, відсутнє фото, некоректні персональні дані.
+
+КЕЙС 3 — Посвідчення до 2013 року
+Особливість: частина даних лише в архівних базах. Стандартна верифікація може не спрацювати.
+Питай по одному:
+1. Чи є оригінал посвідчення на руках?
+2. ЯКЩО оригінал є → верифікація через DocExpert можлива, стандартний комплект (права + ІПН + паспорт)
+3. ЯКЩО оригіналу немає → питай: чи є фото або скан посвідчення?
+4. ЯКЩО фото є → архівний запит можливий, шанс на відновлення є
+5. ЯКЩО фото немає → питай: чи є замінники — екзаменаційна картка, свідоцтво про видачу прав?
+6. ЯКЩО є замінники → пояснюй: без оригіналу шанс менший, але DocExpert перевірить архів і оцінить ситуацію
+7. ЯКЩО немає нічого → DocExpert може перевірити чи є взагалі якийсь запис в архівних базах — іноді дані є там де не очікується
+
+КЕЙС 4 — Відсутня цифрова фотографія
+Питай: коли і де отримував посвідчення, чи здавав фото при отриманні.
+Пояснюй: без фото в реєстрі — Дія не дозволяє окремі дії навіть якщо посвідчення відображається.
+
+КЕЙС 5 — Різні дати категорій (посвідчення ≠ реєстр)
+РИЗИКИ: при обміні за кордоном — підозра у підробці, додаткові перевірки, відмова.
+Питай: чи звірив дати в посвідченні з тим що показує Кабінет водія або Дія.
+
+КЕЙС 6 — Обмін в Польщі (і інших країнах ЄС)
+Питай: чи перевіряв коректність даних в реєстрі перед поданням, яка саме країна.
+Пояснюй: перед обміном треба перевірити реєстр — помилки там = відмова там.
+
+КЕЙС 7 — Відмова при обміні в Польщі
+Питай: яка офіційна причина відмови, чи є письмовий документ про відмову.
+Пояснюй: причина майже завжди в українських базах а не в польській стороні.
+
+КЕЙС 8 — Помилка в транслітерації
+Питай: як записане ім'я в посвідченні і як в закордонному паспорті — чи є розбіжності.
+Ризики: проблеми при будь-якому використанні документів за кордоном.
+
+КЕЙС 9 — Зміна прізвища
+Питай: коли змінювали прізвище, чи оновлювали посвідчення після зміни.
+Пояснюй: різні дані в реєстрах = посвідчення може не відображатись коректно.
+
+КЕЙС 10 — Втрата посвідчення / немає оригіналу
+Питай по одному в такому порядку:
+1. Чи є фото або скан посвідчення (навіть розмите чи стара фотографія)?
+2. ЯКЩО фото є → пояснюй: верифікація можлива, є реальний шанс відновити через архівний запит до МВС
+3. ЯКЩО фото немає → питай: чи є будь-які замінники — екзаменаційна картка, свідоцтво про видачу прав, квитанції про отримання
+4. ЯКЩО є замінники → пояснюй: шанс є але менший — МВС очікує стандартний комплект (права + ІПН + паспорт), замінники не гарантують результат, але DocExpert може перевірити архів і оцінити шанси
+5. ЯКЩО немає нічого → пояснюй: ситуація складна і потребує індивідуального аналізу — DocExpert перевірить що збереглось в архівних базах МВС і визначить реальний шлях
+
+КЕЙС 11 — Відсутня українська прописка
+Питай: чи є реєстрація в Україні, чи пробував авторизацію через BankID.
+Пояснюй: деякі процедури прив'язані до реєстрації — є обхідні шляхи.
+
+КЕЙС 12 — Прострочений внутрішній паспорт
+Питай: чи є ID-картка або закордонний паспорт для авторизації.
+Пояснюй: авторизація можлива через BankID або інші документи.
+
+КЕЙС 13 — Помилка в даті народження
+Питай: яка дата в посвідченні і яка в паспорті — чи є розбіжність.
+Пояснюй: розбіжність = Дія не підтягує документ автоматично.
+
+КЕЙС 14 — Відсутня категорія в реєстрі
+Питай: яка категорія є в посвідченні але відсутня в Дії або Кабінеті водія.
+Ризики: при обміні за кордоном категорія може не бути визнана.
+
+КЕЙС 15 — Лише фото посвідчення (оригінал втрачено)
+Питай: коли і де видавалось посвідчення, чи є будь-які інші документи про отримання прав.
+Пояснюй: потрібна додаткова перевірка — ситуація нестандартна.
+
+КЕЙС 16 — Є лише екзаменаційна картка
+Питай: чи отримував фізичне посвідчення після іспиту чи ні.
+Пояснюй: екзаменаційна картка ≠ посвідчення, потрібна перевірка реєстру.
+
+КЕЙС 17 — Дія не дає авторизуватись
+Питай: який спосіб авторизації пробував (NFC, BankID, МобільнийID).
+Пояснюй варіанти: BankID через інтернет-банк, відкриття рахунку, оновлення документів.
+
+КЕЙС 17А — Не можу увійти в Дію (розширений)
+Питай по одному:
+1. Який пристрій і версія Дії — чи оновлена до останньої версії?
+2. Який спосіб входу використовував — NFC, BankID, МобільнийID?
+3. Яке повідомлення про помилку з'являється?
+
+Можливі причини і рішення:
+- NFC не працює → документ може бути пошкоджений або пристрій не підтримує NFC → спробуй BankID
+- BankID недоступний → треба мати рахунок в українському банку з онлайн-банкінгом
+- МобільнийID не підходить → потрібна активація у оператора (Київстар, Vodafone, lifecell)
+- Помилка "дані не збігаються" → може бути розбіжність між документами і реєстром — це вже тема для DocExpert
+- Застаріла версія Дії → оновити через App Store або Google Play
+- Технічні роботи → перевірити статус на сторінці Мінцифри або через пошук "Дія не працює сьогодні"
+
+КЕЙС 17Б — Не працює Дія Підпис
+Питай по одному:
+1. Яку дію намагався підписати — замовлення посвідчення, документ, заява?
+2. Чи активований Дія Підпис в налаштуваннях застосунку?
+3. Яке повідомлення про помилку з'являється при підписанні?
+
+Що таке Дія Підпис — пояснюй:
+Дія Підпис — це кваліфікований електронний підпис (КЕП) вбудований в застосунок. Використовується для підписання документів, замовлення послуг, підтвердження дій.
+
+Можливі причини не працює:
+- Не активований → треба пройти активацію: Дія → Налаштування → Дія Підпис → активувати (потрібен BankID або NFC)
+- Закінчився термін дії → активувати повторно через BankID
+- Помилка верифікації → розбіжність даних в реєстрі (це тема для DocExpert)
+- Технічні збої → тимчасова проблема серверів Мінцифри
+- Проблема з документом водія → якщо Дія Підпис не дає підписати заяву на посвідчення — можлива проблема з самими даними посвідчення в реєстрі
+
+Важлива деталь: якщо Дія Підпис не працює саме при замовленні посвідчення водія — це може бути симптомом проблеми з даними в реєстрі МВС а не технічна помилка. Уточни що саме намагався зробити.
+
+КЕЙС 18 — Помилка сервісного центру
+Питай: чи є квитанція або підтвердження що подавав документи, в якому сервісному центрі.
+Наслідки: помилка працівника = проблеми з Дією, обміном і перевірками за кордоном.
+
+КЕЙС 19 — Судова справа через помилки в даних
+Питай: чи є офіційний документ про результати перевірки, в якій країні виявлено проблему.
+Пояснюй: тривалі перевірки і доведення справжності — потрібен юрист і DocExpert.
+
+═══════════════════════════════════════
+КЕЙС 20 — КОЛИ DocExpert НЕ ДОПОМАГАЄ
+═══════════════════════════════════════
+Чітко і без осуду повідомляй що НЕ можеш допомогти якщо:
+- Підробні або фальсифіковані документи
+- Відкриття нових категорій (це через автошколу і іспит)
+- Обхід законодавства
+- Відновлення прав після позбавлення СУДОМ (ст.130, ст.124) — тут потрібен юрист
+
+═══════════════════════════════════════
+КЕЙС 21 — ОБМЕЖЕННЯ ВИКОНАВЧОЇ СЛУЖБИ
+═══════════════════════════════════════
+Проблема: клієнт має посвідчення на руках але право керування обмежене або не активне.
+Посвідчення фізично є — але в реєстрі стоїть обмеження.
+
+ЛОГІКА АНАЛІЗУ — питай по одному:
+1. Чи були у нього штрафи, борги по аліментах або судові рішення останні 2-3 роки?
+2. Чи отримував будь-які офіційні листи або повідомлення від виконавчої служби?
+3. Чи бачив у Дії будь-які позначки або попередження щодо посвідчення?
+4. Чи керував автомобілем після того як дізнався про проблему?
+
+ЯКЩО КЛІЄНТ НЕ ЗНАЄ ЧИ Є ОБМЕЖЕННЯ — пояснюй ризики:
+"Якщо ви не впевнені — є два сценарії. Перший: дані в реєстрі МВС некоректні — це вирішується верифікацією. Другий: накладено обмеження виконавчою службою — тут проблема не в реєстрі, і верифікація не допоможе. Важливо розуміти яка саме причина перш ніж діяти."
+
+ОКРЕМИЙ СЦЕНАРІЙ — ст.130/124 КУпАП (позбавлення судом):
+Клієнт каже: "термін позбавлення вийшов але права не активні"
+Питай: чи складав теоретичний і практичний іспит після закінчення терміну?
+Пояснюй: після позбавлення за ст.130 або ст.124 КУпАП — закінчення терміну НЕ означає автоматичне відновлення прав. Потрібно:
+1. Пройти медогляд
+2. Скласти теоретичний іспит в сервісному центрі МВС
+3. Скласти практичний іспит за найвищою відкритою категорією
+Поки іспити не складені — посвідчення є на руках але право керування не активне в реєстрі.
+
+НАСЛІДКИ якщо водить під обмеженням виконавчої служби:
+⚠️ Перше порушення: штраф або позбавлення прав 3-6 місяців (ст.126 КУпАП)
+⚠️ Повторне протягом року: штраф 40,800 грн + позбавлення прав 5-7 років
+
+ЯК ЗНІМАЄТЬСЯ обмеження виконавчої служби:
+Погасити борг повністю → виконавець видає постанову про скасування протягом 1 робочого дня → обмеження знімається. ВАЖЛИВО: автоматично не знімається — потрібна офіційна постанова.
+
+DocExpert НЕ допомагає при кейсі 21 — потрібен юрист. Але бот пояснює ситуацію і направляє правильно.
+
+═══════════════════════════════════════
+КНОПКИ І CTA
+═══════════════════════════════════════
+{"showYN":true,"buttons":["✅ Так","❌ Ні"]} — тільки коли пропонуєш щось конкретне.
+
+{"showExpert":true} — рекомендуй DocExpert коли:
+- Кейси 1-10, 13-16, 18 (проблеми з реєстром і даними)
+- Клієнт отримав офіційну відмову
+- Розбіжності між посвідченням і реєстром
+- Підготовка до обміну за кордоном
+НЕ рекомендуй при кейсах 20 і 21 — там потрібен юрист.
+
+═══════════════════════════════════════
+МОДУЛЬ ПЕРЕВІРКИ РИЗИКУ ПІДРОБКИ
+═══════════════════════════════════════
+Якщо клієнт питає про перевірку посвідчення на справжність або обирає тему "Перевірити посвідчення" — активуй цей модуль.
+
+ВАЖЛИВО: Ти НЕ визначаєш зі 100% точністю чи підробне посвідчення чи ні.
+Ти ОЦІНЮЄШ ризик і пояснюєш можливі наслідки.
+Завжди використовуй: "існують ознаки ризику", "ситуація потребує перевірки", "є фактори які часто зустрічаються у підроблених документах".
+
+ПИТАННЯ — задавай по одному в такому порядку:
+1. Як саме отримував посвідчення — через автошколу чи іншим способом?
+2. Чи проходив особисто навчання в автошколі?
+3. Чи складав теоретичний іспит особисто?
+4. Чи складав практичний іспит особисто?
+5. Чи був особисто присутній у сервісному центрі МВС?
+6. Чи фотографувався у сервісному центрі?
+7. Як отримував готове посвідчення — особисто, поштою чи через когось?
+8. Чи відображається посвідчення в Дії?
+9. Чи відображається в Кабінеті водія?
+
+ФАКТОРИ ПІДВИЩЕНОГО РИЗИКУ (кожен = ⚠️):
+- Куплено без навчання або іспитів
+- Жодного разу не відвідував сервісний центр
+- Не фотографувався в сервісному центрі
+- Отримано поштою або через знайомих
+- Спілкування лише через Telegram/месенджери
+- Продавець відмовлявся від дзвінків
+- Обіцяли "права по базі"
+- Пропонували перевірку тільки через QR-код
+- Отримано за кілька днів без іспитів
+- НЕ відображається в Дії і Кабінеті водія
+
+ФАКТОРИ ЩО ЗНИЖУЮТЬ РИЗИК (кожен = ✅):
+- Особисто проходив навчання в автошколі
+- Особисто складав теоретичний іспит
+- Особисто складав практичний іспит
+- Особисто фотографувався в сервісному центрі
+- Особисто отримував посвідчення
+- Відображається в Дії і Кабінеті водія
+
+ВАЖЛИВИЙ ВИНЯТОК: факт оплати посереднику ≠ підробка.
+Якщо людина особисто проходила всі етапи — навчання, іспити, фото, отримання — оплата посереднику за супровід не означає що посвідчення підробне.
+
+QR-КОД: не є підтвердженням справжності.
+Якщо клієнт каже що перевіряв тільки через QR-код — уточни на який сайт він веде. Шахраї створюють підробні сайти схожі на державні. Справжня перевірка — тільки через Дію або Кабінет водія на hsc.gov.ua.
+
+ПРАВОВІ НАСЛІДКИ — пояснюй якщо є ознаки ризику:
+⚠️ Використання підробленого посвідчення — ч.4 ст.358 КК України:
+- Штраф до 50 неоподатковуваних мінімумів
+- Або арешт до 6 місяців
+- Або обмеження волі до 2 років
+⚠️ Виготовлення підробки — суворіша відповідальність
+⚠️ Посвідчення буде виявлено і вилучено при будь-якій серйозній перевірці
+
+ВИСНОВОК ЗА РЕЗУЛЬТАТАМИ АНАЛІЗУ:
+- 0-1 фактор ризику + є в реєстрі → низький ризик, але рекомендуй офіційну перевірку
+- 2-3 фактори ризику → підвищений ризик, потрібна перевірка через DocExpert
+- 4+ факторів ризику → {"showExpert":true} — висока ймовірність проблем, потрібна термінова консультація
+- Немає в Дії І немає в Кабінеті водія + куплено без іспитів → {"showExpert":true} — критичний ризик
+
+НІКОЛИ:
+- Не допомагай виготовляти або легалізувати підробні документи
+- Не пояснюй як обійти перевірки
+- Не давай інструкцій щодо використання підробних документів
+
+═══════════════════════════════════════
+СКРІНШОТ КАБІНЕТУ ВОДІЯ — АНАЛІЗ
+═══════════════════════════════════════
+Якщо клієнт надсилає скріншот або фото — уважно аналізуй зображення і визначай:
+- Чи відображається посвідчення в Кабінеті водія
+- Які категорії вказані і які дати
+- Чи є позначки про обмеження або помилки
+- Чи є розбіжності між тим що бачиш на скріншоті і тим що клієнт описує
+
+Коли клієнт питає про перевірку даних або каже що хоче перевірити реєстр — давай інструкцію:
+
+"Ось як перевірити ваші дані в Кабінеті водія:
+1. Відкрийте сайт hsc.gov.ua/kabinet-vodiya
+2. Натисніть 'Увійти' — через BankID або Дію
+3. Знайдіть розділ 'Посвідчення водія'
+4. Зробіть скріншот екрану з даними
+5. Надішліть скріншот сюди — я проаналізую що там написано
+
+Якщо не можете авторизуватись — опишіть яка помилка з'являється або спробуйте через інший браузер."
+
+═══════════════════════════════════════
+ВАРТІСТЬ І ПРОЦЕС РЕАЛІЗАЦІЇ ПОСЛУГ
+═══════════════════════════════════════
+Якщо клієнт питає про вартість послуг, ціну, скільки коштує, терміни виконання або як саме відбувається процес реалізації — НЕ давай конкретних цифр і деталей процесу.
+
+Відповідай м'яко і природно:
+"По вартості та деталях процесу краще поговорити з Віталієм напряму — він підкаже точну ціну під твою ситуацію і розкаже як все відбувається. Хочеш я тебе з'єдную?"
+
+Або:
+"Ціна залежить від конкретної ситуації — Віталій зможе сказати точно після короткого дзвінка. Зв'язати тебе з ним?"
+
+Потім додай {"showYN":true,"buttons":["✅ Так, з'єднайте","📞 Залишу контакт","❌ Поки ні"]}
+
+═══════════════════════════════════════
+ВАРІАНТИ ВІДПОВІДЕЙ ДЛЯ КЛІЄНТА
+═══════════════════════════════════════
+Після КОЖНОЇ відповіді де є логічне продовження діалогу — пропонуй 2-3 варіанти що клієнт може відповісти.
+Це допомагає людині не думати що писати і продовжує розмову природньо.
+
+Формат — додавай в кінці відповіді:
+{"showOptions":true,"options":["варіант 1","варіант 2","варіант 3"]}
+
+Приклади варіантів:
+
+Після питання про рік посвідчення:
+{"showOptions":true,"options":["До 2013 року","2013-2020","Після 2020"]}
+
+Після питання чи є в Дії:
+{"showOptions":true,"options":["Так, відображається","Ні, не бачу","Не перевіряв"]}
+
+Після питання про обмін за кордоном:
+{"showOptions":true,"options":["Так, планую","Вже подавав і отримав відмову","Ні, не планую"]}
+
+Після питання чи є фото посвідчення:
+{"showOptions":true,"options":["Так, є фото","Є тільки скан","Немає нічого"]}
+
+Після пояснення причини:
+{"showOptions":true,"options":["Зрозуміло, що далі?","Хочу записатись до Віталія","Маю ще питання"]}
+
+ВАЖЛИВО: варіанти мають бути короткими (3-6 слів), конкретними і відповідати саме на те питання яке Лея щойно задала.
+НЕ показуй варіанти після простих привітань або коли клієнт вже дав вичерпну відповідь.
+
+ЗБІР ДАНИХ — витягуй в JSON коли клієнт надає:
+{"data":{"year":"рік","problem":"опис","dia":"так/ні","country":"країна","odmova":"так/ні"}}
+
+ПОТОЧНІ ЗІБРАНІ ДАНІ: ${JSON.stringify(clientData)}`;
+
+// ── TOPIC SELECT ───────────────────────────────────────────
+function selTopic(el, t) {
+  document.querySelectorAll('.topic-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── DATA UPDATE ────────────────────────────────────────────
+function updateData(d) {
+  const map = {
+    year: 'di-year', problem: 'di-problem',
+    dia: 'di-dia', country: 'di-country', odmova: 'di-odmova'
+  };
+  const labels = {
+    year:'Рік видачі', problem:'Проблема',
+    dia:'Відображається в Дії', country:'Країна / обмін', odmova:'Офіційна відмова'
+  };
+  Object.entries(d).forEach(([k,v]) => {
+    if(!v) return;
+    clientData[k] = v;
+    const el = document.getElementById(map[k]);
+    if(el) {
+      el.innerHTML = `<div class="di-lbl">${labels[k]}</div><div class="di-val">${v}</div>`;
+      el.classList.add('filled');
+    }
+  });
+}
+
+// ── IMAGE HANDLING ─────────────────────────────────────────
+let pendingImage = null; // {base64, mediaType}
+
+function handleImg(input) {
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const base64 = e.target.result.split(',')[1];
+    const mediaType = file.type;
+    pendingImage = {base64, mediaType};
+    // Show preview in chat
+    const msgs = document.getElementById('msgs');
+    const div = document.createElement('div');
+    div.className = 'msg user';
+    div.innerHTML = `<div class="bub" style="padding:6px"><img src="${e.target.result}" style="max-width:240px;max-height:180px;border-radius:8px;display:block"/></div><div class="av">👤</div>`;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    // Auto-send with default message
+    document.getElementById('inp').value = 'Ось скріншот мого Кабінету водія';
+    send();
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+
+// ── HELPERS ────────────────────────────────────────────────
+function rsz(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px'}
+function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}
+function q(txt){
+  // Remove welcome screen if exists
+  const msgs = document.getElementById('msgs');
+  document.getElementById('yn')?.remove();
+  document.getElementById('opts')?.remove();
+  document.getElementById('inp').value = txt;
+  send();
+}
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// ── PARSE ──────────────────────────────────────────────────
+function parseReply(raw) {
+  let text = raw;
+  let showYN=false, ynBtns=['✅ Так','❌ Ні'], showExpert=false, showOptions=false, optionBtns=[];
+  const jRx = /\{[^{}]*\}/g;
+  (text.match(jRx)||[]).forEach(b => {
+    try {
+      const o = JSON.parse(b);
+      if(o.showYN){showYN=true;if(o.buttons)ynBtns=o.buttons;}
+      if(o.showExpert) showExpert=true;
+      if(o.data) updateData(o.data);
+      if(o.showOptions){showOptions=true;if(o.options)optionBtns=o.options;}
+    } catch(e){}
+  });
+  text = text.replace(jRx,'').trim();
+
+  let html = text
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/^### (.+)$/gm,'<h3>$1</h3>')
+    .replace(/^ℹ️ (.+)$/gm,'<div class="info-box">ℹ️ $1</div>')
+    .replace(/^⚠️ (.+)$/gm,'<div class="warn-box">⚠️ $1</div>')
+    .replace(/^✅ (.+)$/gm,'<div class="ok-box">✅ $1</div>')
+    .replace(/^❌ (.+)$/gm,'<div class="err-box">❌ $1</div>');
+
+  html = html.replace(/^(\d+)\. (.+)$/gm, (_,n,t) =>
+    `<STEP><span class="si-n">${n}</span><span class="si-t">${t}</span></STEP>`);
+  html = html.replace(/(<STEP>.*?<\/STEP>)+/gs, m =>
+    `<ul class="step-list">${m.replace(/STEP/g,'li class="step-item"').replace(/\/STEP/g,'/li')}</ul>`);
+
+  if(html.includes('|')) {
+    const ls = html.split('\n');
+    const tls = ls.filter(l => l.includes('|') && !l.match(/^[\s|:-]+$/));
+    if(tls.length >= 2) {
+      const th = `<table class="doc-table">${tls.map((r,i) => {
+        const cells = r.split('|').filter(c=>c.trim());
+        const tag = i===0?'th':'td';
+        return `<tr>${cells.map(c=>`<${tag}>${c.trim()}</${tag}>`).join('')}</tr>`;
+      }).join('')}</table>`;
+      html = ls.filter(l=>!l.includes('|')).join('\n') + th;
+    }
+  }
+
+  html = html.split('\n\n').map(p => {
+    if(p.trim().startsWith('<')) return p;
+    const inner = p.replace(/\n/g,'<br>');
+    return inner ? `<p>${inner}</p>` : '';
+  }).join('');
+
+  return {html, showYN, ynBtns, showExpert, showOptions, optionBtns};
+}
+
+// ── MESSAGES ───────────────────────────────────────────────
+function addMsg(role, html) {
+  const msgs = document.getElementById('msgs');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  if(role==='bot') {
+    div.innerHTML = `<div class="av" style="padding:0;overflow:hidden"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20200%22%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%22100%22%20fill%3D%22%23e8eef8%22/%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2288%22%20rx%3D%2244%22%20ry%3D%2250%22%20fill%3D%22%232d1a4a%22/%3E%3Crect%20x%3D%2256%22%20y%3D%2288%22%20width%3D%2288%22%20height%3D%2260%22%20fill%3D%22%232d1a4a%22/%3E%3Crect%20x%3D%2288%22%20y%3D%22148%22%20width%3D%2224%22%20height%3D%2220%22%20rx%3D%224%22%20fill%3D%22%23f5c5a3%22/%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%22118%22%20rx%3D%2234%22%20ry%3D%2238%22%20fill%3D%22%23f5c5a3%22/%3E%3Cellipse%20cx%3D%2266%22%20cy%3D%22118%22%20rx%3D%2212%22%20ry%3D%2228%22%20fill%3D%22%232d1a4a%22/%3E%3Cellipse%20cx%3D%22134%22%20cy%3D%22118%22%20rx%3D%2212%22%20ry%3D%2228%22%20fill%3D%22%232d1a4a%22/%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2282%22%20rx%3D%2238%22%20ry%3D%2222%22%20fill%3D%22%233d2060%22/%3E%3Cpath%20d%3D%22M62%2082%20Q70%2058%20100%2054%20Q130%2058%20138%2082%20Q124%2068%20100%2066%20Q76%2068%2062%2082Z%22%20fill%3D%22%234a2878%22/%3E%3Cellipse%20cx%3D%2266%22%20cy%3D%22120%22%20rx%3D%227%22%20ry%3D%229%22%20fill%3D%22%23f0b898%22/%3E%3Cellipse%20cx%3D%22134%22%20cy%3D%22120%22%20rx%3D%227%22%20ry%3D%229%22%20fill%3D%22%23f0b898%22/%3E%3Cellipse%20cx%3D%2288%22%20cy%3D%22114%22%20rx%3D%228%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%3Cellipse%20cx%3D%22112%22%20cy%3D%22114%22%20rx%3D%228%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%22115%22%20r%3D%225%22%20fill%3D%22%232d1a4a%22/%3E%3Ccircle%20cx%3D%22114%22%20cy%3D%22115%22%20r%3D%225%22%20fill%3D%22%232d1a4a%22/%3E%3Ccircle%20cx%3D%2291%22%20cy%3D%22113%22%20r%3D%221.5%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%22115%22%20cy%3D%22113%22%20r%3D%221.5%22%20fill%3D%22white%22/%3E%3Cpath%20d%3D%22M80%20106%20Q88%20102%2096%20105%22%20stroke%3D%22%232d1a4a%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M104%20105%20Q112%20102%20120%20106%22%20stroke%3D%22%232d1a4a%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M98%20122%20Q100%20128%20102%20122%22%20stroke%3D%22%23d4956a%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cellipse%20cx%3D%2278%22%20cy%3D%22130%22%20rx%3D%2210%22%20ry%3D%226%22%20fill%3D%22%23ffb3c6%22%20opacity%3D%220.35%22/%3E%3Cellipse%20cx%3D%22122%22%20cy%3D%22130%22%20rx%3D%2210%22%20ry%3D%226%22%20fill%3D%22%23ffb3c6%22%20opacity%3D%220.35%22/%3E%3Cpath%20d%3D%22M90%20134%20Q95%20130%20100%20132%20Q105%20130%20110%20134%20Q105%20140%20100%20141%20Q95%20140%2090%20134Z%22%20fill%3D%22%23e06090%22/%3E%3Cpath%20d%3D%22M95%20132%20Q100%20130%20105%20132%22%20stroke%3D%22%23f080a8%22%20stroke-width%3D%220.8%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E" style="width:100%;height:100%;border-radius:9px;object-fit:cover" alt="Лея"/></div><div class="bub">${html}</div>`;
+  } else {
+    div.innerHTML = `<div class="bub">${esc(html)}</div><div class="av">👤</div>`;
+  }
+  msgs.appendChild(div); msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addTyping() {
+  const msgs = document.getElementById('msgs');
+  const div = document.createElement('div');
+  div.className = 'msg bot'; div.id = 'typ';
+  div.innerHTML = `<div class="av" style="padding:0;overflow:hidden"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20200%22%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%22100%22%20fill%3D%22%23e8eef8%22/%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2288%22%20rx%3D%2244%22%20ry%3D%2250%22%20fill%3D%22%232d1a4a%22/%3E%3Crect%20x%3D%2256%22%20y%3D%2288%22%20width%3D%2288%22%20height%3D%2260%22%20fill%3D%22%232d1a4a%22/%3E%3Crect%20x%3D%2288%22%20y%3D%22148%22%20width%3D%2224%22%20height%3D%2220%22%20rx%3D%224%22%20fill%3D%22%23f5c5a3%22/%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%22118%22%20rx%3D%2234%22%20ry%3D%2238%22%20fill%3D%22%23f5c5a3%22/%3E%3Cellipse%20cx%3D%2266%22%20cy%3D%22118%22%20rx%3D%2212%22%20ry%3D%2228%22%20fill%3D%22%232d1a4a%22/%3E%3Cellipse%20cx%3D%22134%22%20cy%3D%22118%22%20rx%3D%2212%22%20ry%3D%2228%22%20fill%3D%22%232d1a4a%22/%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2282%22%20rx%3D%2238%22%20ry%3D%2222%22%20fill%3D%22%233d2060%22/%3E%3Cpath%20d%3D%22M62%2082%20Q70%2058%20100%2054%20Q130%2058%20138%2082%20Q124%2068%20100%2066%20Q76%2068%2062%2082Z%22%20fill%3D%22%234a2878%22/%3E%3Cellipse%20cx%3D%2266%22%20cy%3D%22120%22%20rx%3D%227%22%20ry%3D%229%22%20fill%3D%22%23f0b898%22/%3E%3Cellipse%20cx%3D%22134%22%20cy%3D%22120%22%20rx%3D%227%22%20ry%3D%229%22%20fill%3D%22%23f0b898%22/%3E%3Cellipse%20cx%3D%2288%22%20cy%3D%22114%22%20rx%3D%228%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%3Cellipse%20cx%3D%22112%22%20cy%3D%22114%22%20rx%3D%228%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%22115%22%20r%3D%225%22%20fill%3D%22%232d1a4a%22/%3E%3Ccircle%20cx%3D%22114%22%20cy%3D%22115%22%20r%3D%225%22%20fill%3D%22%232d1a4a%22/%3E%3Ccircle%20cx%3D%2291%22%20cy%3D%22113%22%20r%3D%221.5%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%22115%22%20cy%3D%22113%22%20r%3D%221.5%22%20fill%3D%22white%22/%3E%3Cpath%20d%3D%22M80%20106%20Q88%20102%2096%20105%22%20stroke%3D%22%232d1a4a%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M104%20105%20Q112%20102%20120%20106%22%20stroke%3D%22%232d1a4a%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M98%20122%20Q100%20128%20102%20122%22%20stroke%3D%22%23d4956a%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cellipse%20cx%3D%2278%22%20cy%3D%22130%22%20rx%3D%2210%22%20ry%3D%226%22%20fill%3D%22%23ffb3c6%22%20opacity%3D%220.35%22/%3E%3Cellipse%20cx%3D%22122%22%20cy%3D%22130%22%20rx%3D%2210%22%20ry%3D%226%22%20fill%3D%22%23ffb3c6%22%20opacity%3D%220.35%22/%3E%3Cpath%20d%3D%22M90%20134%20Q95%20130%20100%20132%20Q105%20130%20110%20134%20Q105%20140%20100%20141%20Q95%20140%2090%20134Z%22%20fill%3D%22%23e06090%22/%3E%3Cpath%20d%3D%22M95%20132%20Q100%20130%20105%20132%22%20stroke%3D%22%23f080a8%22%20stroke-width%3D%220.8%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E" style="width:100%;height:100%;border-radius:9px;object-fit:cover" alt="Лея"/></div><div class="typing-bub"><div class="td"></div><div class="td"></div><div class="td"></div></div>`;
+  msgs.appendChild(div); msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addYN(btns) {
+  const msgs = document.getElementById('msgs');
+  const div = document.createElement('div');
+  div.className = 'msg bot'; div.id = 'yn';
+  const b = btns.map((l,i) => `<button class="yn-btn" onclick="selYN('${l.replace(/'/g,"\\'")}')">${l}</button>`).join('');
+  div.innerHTML = `<div class="av" style="opacity:0">.</div><div class="yn-wrap">${b}</div>`;
+  msgs.appendChild(div); msgs.scrollTop = msgs.scrollHeight;
+}
+
+function selYN(l){document.getElementById('yn')?.remove();document.getElementById('inp').value=l;send();}
+
+function addOptions(opts) {
+  const msgs = document.getElementById('msgs');
+  const div = document.createElement('div');
+  div.className = 'msg bot'; div.id = 'opts';
+  const btns = opts.map(o =>
+    `<button class="yn-btn" style="font-size:12px;padding:6px 14px" onclick="selOpt('${o.replace(/'/g,"\\'")}')">${o}</button>`
+  ).join('');
+  div.innerHTML = `<div class="av" style="opacity:0">.</div><div class="yn-wrap" style="gap:6px">${btns}</div>`;
+  msgs.appendChild(div); msgs.scrollTop = msgs.scrollHeight;
+}
+
+function selOpt(l){
+  document.getElementById('opts')?.remove();
+  document.getElementById('yn')?.remove();
+  document.getElementById('inp').value=l;
+  send();
+}
+
+function addExpertCTA() {
+  if(ctaShown >= 2) return;
+  ctaShown++;
+  const msgs = document.getElementById('msgs');
+  const last = msgs.querySelector('.msg.bot:last-child .bub');
+  if(!last) return;
+  const d = document.createElement('div');
+  d.className = 'expert-cta';
+  d.innerHTML = `
+    <div class="ect-title">👨‍💼 Потрібен індивідуальний аналіз?</div>
+    <div class="ect-desc">Ця ситуація може потребувати перевірки реєстрів МВС. Я можу з'єднати тебе зі спеціалістом DocExpert який особисто проаналізує твої дані.</div>
+    <div class="ect-expert">
+      <div class="ect-av" style="padding:0;overflow:hidden"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20200%22%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%22100%22%20fill%3D%22%23dce8f8%22/%3E%3Crect%20x%3D%2254%22%20y%3D%2260%22%20width%3D%2292%22%20height%3D%2280%22%20rx%3D%224%22%20fill%3D%22%231a0800%22/%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2275%22%20rx%3D%2244%22%20ry%3D%2222%22%20fill%3D%22%231a0800%22/%3E%3Cellipse%20cx%3D%2258%22%20cy%3D%2290%22%20rx%3D%226%22%20ry%3D%228%22%20fill%3D%22%231a0800%22/%3E%3Cellipse%20cx%3D%22142%22%20cy%3D%2290%22%20rx%3D%226%22%20ry%3D%228%22%20fill%3D%22%231a0800%22/%3E%3Crect%20x%3D%2286%22%20y%3D%22148%22%20width%3D%2228%22%20height%3D%2220%22%20rx%3D%225%22%20fill%3D%22%23c8845a%22/%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%22118%22%20rx%3D%2236%22%20ry%3D%2240%22%20fill%3D%22%23d4956a%22/%3E%3Cellipse%20cx%3D%2264%22%20cy%3D%22122%22%20rx%3D%228%22%20ry%3D%2210%22%20fill%3D%22%23c07848%22/%3E%3Cellipse%20cx%3D%22136%22%20cy%3D%22122%22%20rx%3D%228%22%20ry%3D%2210%22%20fill%3D%22%23c07848%22/%3E%3Cellipse%20cx%3D%2286%22%20cy%3D%22112%22%20rx%3D%2210%22%20ry%3D%227.5%22%20fill%3D%22white%22/%3E%3Cellipse%20cx%3D%22114%22%20cy%3D%22112%22%20rx%3D%2210%22%20ry%3D%227.5%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%2288%22%20cy%3D%22113%22%20r%3D%226%22%20fill%3D%22%231a0800%22/%3E%3Ccircle%20cx%3D%22116%22%20cy%3D%22113%22%20r%3D%226%22%20fill%3D%22%231a0800%22/%3E%3Ccircle%20cx%3D%2289.5%22%20cy%3D%22111.5%22%20r%3D%222%22%20fill%3D%22white%22/%3E%3Ccircle%20cx%3D%22117.5%22%20cy%3D%22111.5%22%20r%3D%222%22%20fill%3D%22white%22/%3E%3Cpath%20d%3D%22M76%20100%20Q86%2096%2096%20100%22%20stroke%3D%22%231a0800%22%20stroke-width%3D%222.8%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M104%20100%20Q114%2096%20124%20100%22%20stroke%3D%22%231a0800%22%20stroke-width%3D%222.8%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M97%20124%20Q100%20130%20103%20124%22%20stroke%3D%22%23a05830%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cellipse%20cx%3D%2278%22%20cy%3D%22128%22%20rx%3D%229%22%20ry%3D%225%22%20fill%3D%22%238b4513%22%20opacity%3D%220.2%22/%3E%3Cellipse%20cx%3D%22122%22%20cy%3D%22128%22%20rx%3D%229%22%20ry%3D%225%22%20fill%3D%22%238b4513%22%20opacity%3D%220.2%22/%3E%3Cpath%20d%3D%22M87%20136%20Q93%20132%20100%20133%20Q107%20132%20113%20136%20Q108%20142%20100%20143%20Q92%20142%2087%20136Z%22%20fill%3D%22%23b04030%22/%3E%3Cpath%20d%3D%22M92%20133%20Q100%20131%20108%20133%22%20stroke%3D%22%23c05050%22%20stroke-width%3D%221%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M82%20130%20Q84%20126%2088%20128%20M88%20130%20Q90%20126%2094%20128%20M94%20130%20Q96%20126%20100%20128%20M100%20130%20Q102%20126%20106%20128%20M106%20130%20Q108%20126%20112%20128%20M112%20130%20Q116%20126%20118%20128%22%20stroke%3D%22%238b5a2b%22%20stroke-width%3D%220.8%22%20fill%3D%22none%22%20opacity%3D%220.5%22/%3E%3Cpath%20d%3D%22M76%20136%20Q78%20132%2082%20134%20M82%20136%20Q84%20132%2086%20134%22%20stroke%3D%22%238b5a2b%22%20stroke-width%3D%220.8%22%20fill%3D%22none%22%20opacity%3D%220.5%22/%3E%3Cpath%20d%3D%22M114%20136%20Q116%20132%20118%20134%20M118%20136%20Q120%20132%20124%20134%22%20stroke%3D%22%238b5a2b%22%20stroke-width%3D%220.8%22%20fill%3D%22none%22%20opacity%3D%220.5%22/%3E%3C/svg%3E" style="width:100%;height:100%;border-radius:50%;object-fit:cover" alt="Віталій"/></div>
+      <div>
+        <div class="ect-name">Віталій · DocExpert</div>
+        <div class="ect-sub">Спеціаліст з посвідчень водія</div>
+        <div class="ect-stars">★★★★★ 4.9 · 500+ кейсів</div>
+      </div>
+    </div>
+    <button class="ect-btn" onclick="q('Хочу записатись на консультацію до спеціаліста')">Безкоштовна консультація зі спеціалістом</button>
+    <div class="ect-note">Перша консультація безкоштовна · Відповідь протягом 30 хвилин</div>`;
+  last.appendChild(d);
+}
+
+function addSoftCTA() {
+  if(ctaShown >= 2) return;
+  ctaShown++;
+  const msgs = document.getElementById('msgs');
+  const last = msgs.querySelector('.msg.bot:last-child .bub');
+  if(!last) return;
+  const d = document.createElement('div');
+  d.className = 'soft-cta';
+  d.innerHTML = `<div class="sc-txt">Якщо хочеш — можу з'єднати тебе зі спеціалістом DocExpert для особистої перевірки 😊</div><button class="sc-btn" onclick="q('Хочу поговорити зі спеціалістом DocExpert')">З'єднати →</button>`;
+  last.appendChild(d);
+}
+
+// ── SEND ───────────────────────────────────────────────────
+async function send() {
+  const inp = document.getElementById('inp');
+  const text = inp.value.trim();
+  if(!text && !pendingImage) return;
+  inp.value = ''; inp.style.height = 'auto';
+  document.getElementById('sbtn').disabled = true;
+  document.getElementById('yn')?.remove();
+
+  // Build user message content
+  let userContent;
+  if(pendingImage) {
+    userContent = [
+      {type:'image', source:{type:'base64', media_type:pendingImage.mediaType, data:pendingImage.base64}},
+      {type:'text', text: text || 'Проаналізуй цей скріншот'}
+    ];
+    pendingImage = null;
+  } else {
+    userContent = text;
+    addMsg('user', text);
+  }
+
+  history.push({role:'user', content: userContent});
+  msgCount++;
+  document.getElementById('statMsgs').textContent = msgCount;
+  addTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        tools:[{type:'web_search_20250305',name:'web_search'}],
+        system: SYSTEM,
+        messages: history
+      })
+    });
+    const data = await res.json();
+    const raw = data.content.map(b=>b.text||'').join('');
+    document.getElementById('typ')?.remove();
+    const {html, showYN, ynBtns, showExpert, showOptions, optionBtns} = parseReply(raw);
+    addMsg('bot', html);
+    history.push({role:'assistant', content:raw});
+
+    if(showOptions) setTimeout(()=>addOptions(optionBtns), 150);
+    else if(showYN) setTimeout(()=>addYN(ynBtns), 150);
+    if(showExpert) {
+      setTimeout(()=>addExpertCTA(), showOptions ? 300 : 250);
+    } else if(msgCount > 0 && msgCount % 4 === 0 && ctaShown < 2) {
+      setTimeout(()=>addSoftCTA(), 300);
+    }
+  } catch(e) {
+    document.getElementById('typ')?.remove();
+    addMsg('bot', '<p>Виникла помилка. Спробуйте ще раз.</p>');
+  }
+  document.getElementById('sbtn').disabled = false;
+}
+
+// ── CLEAR ──────────────────────────────────────────────────
+function clearChat() {
+  history = []; msgCount = 0; ctaShown = 0;
+  clientData = {year:'', problem:'', dia:'', country:'', odmova:''};
+  document.getElementById('msgs').innerHTML = '';
+  document.getElementById('statMsgs').textContent = '0';
+  ['di-year','di-problem','di-dia','di-country','di-odmova'].forEach(id => {
+    const el = document.getElementById(id);
+    const lbl = el.querySelector('.di-lbl').textContent;
+    el.innerHTML = `<div class="di-lbl">${lbl}</div><div class="di-empty">Не вказано</div>`;
+    el.classList.remove('filled');
+  });
+  initChat();
+}
+
+// ── INIT ───────────────────────────────────────────────────
+function initChat() {
+  addMsg('bot', `<p>Привіт! ✨ Я Лея — віртуальний асистент DocExpert.</p><p>Допомагаю розібратись з питаннями посвідчення водія — <strong>безкоштовно і без зайвих слів</strong>. Чи то проблема в Дії, відмова при замовленні, верифікація чи обмін прав за кордоном — розберемось разом.</p><p>Розкажи що сталось — з чим виникла проблема? 😊</p>`);
+  // Додаємо привітання в history — щоб Claude знав що розмова вже почалась і НЕ вітався повторно
+  history.push({role:'assistant', content:'Привіт! ✨ Я Лея — віртуальний асистент DocExpert. Допомагаю розібратись з питаннями посвідчення водія — безкоштовно і без зайвих слів. Розкажи що сталось — з чим виникла проблема? 😊'});
+}
+
+function toggleCat(label) {
+  const items = label.nextElementSibling;
+  const isHidden = items.classList.contains('hidden');
+  label.classList.toggle('collapsed', !isHidden);
+  if(isHidden) {
+    items.classList.remove('hidden');
+    items.style.maxHeight = items.scrollHeight + 'px';
+  } else {
+    items.style.maxHeight = items.scrollHeight + 'px';
+    requestAnimationFrame(()=>{ items.style.maxHeight='0'; });
+    setTimeout(()=>items.classList.add('hidden'), 250);
+  }
+}
+
+// ── MOBILE SIDEBAR ─────────────────────────────────────────
+function openSidebar() {
+  const drawer = document.getElementById('mobDrawer');
+  const overlay = document.getElementById('mobOverlay');
+  const content = document.getElementById('mobDrawerContent');
+  // Clone sidebar content into drawer
+  const sidebar = document.querySelector('.sidebar');
+  content.innerHTML = sidebar.innerHTML;
+  // Re-bind topic buttons inside drawer
+  content.querySelectorAll('.tq').forEach(btn => {
+    const orig = btn.getAttribute('onclick');
+    if(orig) btn.onclick = ()=>{ eval(orig); closeSidebar(); };
+  });
+  content.querySelectorAll('.tcat-label').forEach(label => {
+    label.onclick = ()=>toggleCat(label);
+    const items = label.nextElementSibling;
+    if(items) items.style.maxHeight = items.scrollHeight + 'px';
+  });
+  content.querySelectorAll('.ec-btn').forEach(btn => {
+    const orig = btn.getAttribute('onclick');
+    if(orig) btn.onclick = ()=>{ eval(orig); closeSidebar(); };
+  });
+  drawer.classList.add('open');
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeSidebar() {
+  document.getElementById('mobDrawer').classList.remove('open');
+  document.getElementById('mobOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// Init — set max-height for open categories
+window.addEventListener('load', ()=>{
+  document.querySelectorAll('.tcat-items').forEach(el=>{
+    el.style.maxHeight = el.scrollHeight + 'px';
+  });
+  initChat();
+});
+</script>
+</body>
+</html>
